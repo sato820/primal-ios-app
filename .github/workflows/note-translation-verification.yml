@@ -9,18 +9,16 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 8
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
       - name: Compile translation service and run its XCTest cases
         run: |
           build="$(mktemp -d)"
           plutil -lint Primal.xcodeproj/project.pbxproj
-          swiftc -emit-library -emit-module -enable-testing -module-name Primal \
-            Primal/Common/Extension/Data+Extra.swift \
-            Primal/Common/Views/Feed/PostCell/NoteTranslationService.swift \
-            -emit-module-path "$build/Primal.swiftmodule" -o "$build/libPrimal.dylib"
-          swiftc -I "$build" -L "$build" -lPrimal \
-            PrimalTests/NoteTranslationServiceTests.swift verification/main.swift \
-            -Xlinker -rpath -Xlinker "$build" -o "$build/TranslationTests"
-          "$build/TranslationTests"
+          mkdir -p "$build/Sources/Primal" "$build/Tests/PrimalTests"
+          cp verification/Package.swift "$build/Package.swift"
+          cp Primal/Common/Extension/Data+Extra.swift \
+            Primal/Common/Views/Feed/PostCell/NoteTranslationService.swift "$build/Sources/Primal/"
+          cp PrimalTests/NoteTranslationServiceTests.swift "$build/Tests/PrimalTests/"
+          swift test --package-path "$build"
