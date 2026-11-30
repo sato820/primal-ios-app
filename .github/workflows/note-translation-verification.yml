@@ -1,0 +1,26 @@
+name: Verify note translation
+on:
+  push:
+    branches: [codex/verify-note-translation-206]
+permissions:
+  contents: read
+jobs:
+  swift:
+    runs-on: macos-15
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Compile translation service and run its XCTest cases
+        run: |
+          build="$(mktemp -d)"
+          plutil -lint Primal.xcodeproj/project.pbxproj
+          swiftc -emit-library -emit-module -enable-testing -module-name Primal \
+            Primal/Common/Extension/Data+Extra.swift \
+            Primal/Common/Views/Feed/PostCell/NoteTranslationService.swift \
+            -emit-module-path "$build/Primal.swiftmodule" -o "$build/libPrimal.dylib"
+          swiftc -I "$build" -L "$build" -lPrimal \
+            PrimalTests/NoteTranslationServiceTests.swift verification/main.swift \
+            -Xlinker -rpath -Xlinker "$build" -o "$build/TranslationTests"
+          "$build/TranslationTests"
