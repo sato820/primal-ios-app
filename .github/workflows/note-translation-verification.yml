@@ -7,7 +7,7 @@ permissions:
 jobs:
   swift:
     runs-on: macos-15
-    timeout-minutes: 8
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@v5
         with:
@@ -23,3 +23,8 @@ jobs:
             Primal/Common/Views/Feed/PostCell/NoteTranslationService.swift "$build/Sources/Primal/"
           cp PrimalTests/NoteTranslationServiceTests.swift "$build/Tests/PrimalTests/"
           swift test --package-path "$build"
+      - name: Build Primal for the iOS Simulator
+        run: |
+          xcodebuild -project Primal.xcodeproj -scheme Primal -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/primal-build" \
+            -onlyUsePackageVersionsFromResolvedFile CODE_SIGNING_ALLOWED=NO -quiet build
