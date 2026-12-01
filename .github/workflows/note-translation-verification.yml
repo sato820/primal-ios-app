@@ -16,6 +16,7 @@ jobs:
         run: |
           build="$(mktemp -d)"
           plutil -lint Primal.xcodeproj/project.pbxproj
+          xcrun swiftc -frontend -parse Primal/Scenes/Settings/SubControllers/SettingsContentDisplayController.swift
           mkdir -p "$build/Sources/Primal" "$build/Tests/PrimalTests"
           cp verification/Package.swift "$build/Package.swift"
           cp Primal/Common/Extension/Data+Extra.swift \
