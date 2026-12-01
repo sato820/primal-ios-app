@@ -25,6 +25,8 @@ jobs:
           swift test --package-path "$build"
       - name: Build Primal for the iOS Simulator
         run: |
+          plutil -lint verification/secrets.fixture.plist
+          cp verification/secrets.fixture.plist Primal/secrets.plist
           xcodebuild -project Primal.xcodeproj -scheme Primal -configuration Debug \
             -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/primal-build" \
             -onlyUsePackageVersionsFromResolvedFile CODE_SIGNING_ALLOWED=NO -quiet build
